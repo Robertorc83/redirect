@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* "Wheel day" theme: bisque pink, glaze green, kiln yellow. Fonts live in src/app/fonts.ts. */
+:root {
+  --background: #f7cdc3;
+  --surface: #fff3ec;
+  --foreground: #17342b;
+  --muted: #44584f;
+  --border: #d99f91;
+  --primary: #0f5b43;
+  --primary-foreground: #fff6f0;
+  --accent: #ffc93c;
+  --accent-foreground: #17342b;
+  /* Illustration colour only: it is too light to carry text. */
+  --coral: #e8604a;
+  --radius: 1.75rem;
+  /* Override on primary-coloured areas, where a green outline would disappear. */
+  --focus: var(--primary);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-coral: var(--coral);
+  --radius-card: var(--radius);
+  --font-sans: var(--font-body-face);
+  --font-display: var(--font-display-face);
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+}
