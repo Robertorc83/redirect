@@ -9,9 +9,6 @@ import { formatDate, formatSeatsLeft } from "@/presentation/lib/format";
 
 export const metadata: Metadata = { title: "Manage workshops" };
 
-/** Always waits for the session check, so navigation here is not instant. */
-export const instant = false;
-
 export default async function AdminWorkshopsPage() {
   await requireAdmin();
   const workshops = await workshopUseCases.listAll();

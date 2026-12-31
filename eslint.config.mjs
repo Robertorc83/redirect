@@ -90,7 +90,15 @@ const eslintConfig = defineConfig([
 
   // Must stay last: turns off rules that conflict with Prettier.
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "dist/**",
+    ".vinext/**",
+    ".cloudflare/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
 ]);
 
 export default eslintConfig;

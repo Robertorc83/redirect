@@ -14,9 +14,10 @@ async function upload(file: File): Promise<Photo> {
   const body = new FormData();
   body.set("photo", file);
   const response = await fetch("/api/admin/photos", { method: "POST", body });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.message ?? "The upload failed. Try again.");
-  return { ...result, alt: "" };
+  const result = await response.json<Omit<Photo, "alt"> & { message?: string }>().catch(() => null);
+  if (!response.ok || !result) throw new Error(result?.message ?? "The upload failed. Try again.");
+  const { key, width, height } = result;
+  return { key, width, height, alt: "" };
 }
 
 interface PhotoFieldProps {

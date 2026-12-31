@@ -8,9 +8,6 @@ import { formatMoney } from "@/presentation/lib/format";
 
 export const metadata: Metadata = { title: "Manage products" };
 
-/** Always waits for the session check, so navigation here is not instant. */
-export const instant = false;
-
 export default async function AdminProductsPage() {
   await requireAdmin();
   const products = await productUseCases.listAll();

@@ -1,13 +1,13 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import { scryptPasswordHasher } from "@/infrastructure/auth/scrypt-password-hasher";
-import { getDatabase } from "@/infrastructure/db/client";
-import { postgresAdminRepository } from "@/infrastructure/repositories/postgres-admin-repository";
+
+import { d1, quote, target } from "./d1";
 
 /** Creates an admin, or resets the password of an existing one. */
 const email = process.argv[2]?.trim().toLowerCase();
 if (!email?.includes("@")) {
-  console.error("Usage: npm run admin:create -- someone@example.com");
+  console.error("Usage: npm run admin:create -- someone@example.com [--remote]");
   process.exit(1);
 }
 
@@ -18,7 +18,12 @@ if (chosen && chosen.length < 12) {
 }
 
 const password = chosen ?? randomBytes(12).toString("base64url");
-await postgresAdminRepository.save(email, await scryptPasswordHasher.hash(password));
-await getDatabase().$client.end();
-console.log(`Admin ready: ${email}`);
+const hash = await scryptPasswordHasher.hash(password);
+d1(
+  ["raw"],
+  "--sql",
+  `INSERT INTO admins (id, email, password_hash) VALUES (${[randomUUID(), email, hash].map(quote).join(", ")})
+   ON CONFLICT (email) DO UPDATE SET password_hash = excluded.password_hash, session_version = session_version + 1;`,
+);
+console.log(`Admin ready in ${target}: ${email}`);
 if (!chosen) console.log(`Password: ${password}`);

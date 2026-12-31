@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getUpcomingWorkshops, getWorkshop } from "@/app/_queries/workshops";
+import { getWorkshop } from "@/app/_queries/workshops";
 import { seatsLeft } from "@/domain/entities/workshop";
 import { WheelIllustration } from "@/presentation/components/atoms/wheel-illustration";
 import { PhotoGallery } from "@/presentation/components/molecules/photo-gallery";
@@ -15,12 +15,6 @@ import {
   formatSeatsLeft,
   formatTimeRange,
 } from "@/presentation/lib/format";
-
-export async function generateStaticParams() {
-  const workshops = await getUpcomingWorkshops();
-  // The build fails on an empty list. The placeholder resolves to "not found".
-  return workshops.length > 0 ? workshops.map(({ slug }) => ({ slug })) : [{ slug: "__none__" }];
-}
 
 export async function generateMetadata({
   params,

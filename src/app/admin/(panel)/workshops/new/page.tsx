@@ -7,9 +7,6 @@ import { AdminPageTemplate } from "@/presentation/components/templates/admin-pag
 
 export const metadata: Metadata = { title: "Add workshop" };
 
-/** Always waits for the session check, so navigation here is not instant. */
-export const instant = false;
-
 export default async function NewWorkshopPage() {
   await requireAdmin();
 

@@ -1,8 +1,4 @@
-import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { d1, target } from "./d1";
 
-import { getDatabase } from "@/infrastructure/db/client";
-
-const database = getDatabase();
-await migrate(database, { migrationsFolder: "drizzle" });
-await database.$client.end();
-console.log("Database is up to date.");
+d1(["migrations", "apply"], "--dir", "drizzle");
+console.log(`Migrations applied to ${target}.`);

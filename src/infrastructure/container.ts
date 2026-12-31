@@ -4,24 +4,24 @@ import { createAuthUseCases } from "@/application/use-cases/auth-use-cases";
 import { createProductUseCases } from "@/application/use-cases/product-use-cases";
 import { createWorkshopUseCases } from "@/application/use-cases/workshop-use-cases";
 import { jwtSessionTokens } from "@/infrastructure/auth/jwt-session-tokens";
-import { postgresLoginThrottle } from "@/infrastructure/auth/postgres-login-throttle";
+import { d1LoginThrottle } from "@/infrastructure/auth/d1-login-throttle";
 import { scryptPasswordHasher } from "@/infrastructure/auth/scrypt-password-hasher";
-import { diskPhotoStorage } from "@/infrastructure/photos/disk-photo-storage";
-import { postgresAdminRepository } from "@/infrastructure/repositories/postgres-admin-repository";
-import { postgresProductRepository } from "@/infrastructure/repositories/postgres-product-repository";
-import { postgresWorkshopRepository } from "@/infrastructure/repositories/postgres-workshop-repository";
+import { r2PhotoStorage } from "@/infrastructure/photos/r2-photo-storage";
+import { d1AdminRepository } from "@/infrastructure/repositories/d1-admin-repository";
+import { d1ProductRepository } from "@/infrastructure/repositories/d1-product-repository";
+import { d1WorkshopRepository } from "@/infrastructure/repositories/d1-workshop-repository";
 import { systemClock } from "@/infrastructure/system-clock";
 
 /** Composition root: the only place that chooses concrete adapters. */
-export const productUseCases = createProductUseCases(postgresProductRepository);
+export const productUseCases = createProductUseCases(d1ProductRepository);
 
-export const workshopUseCases = createWorkshopUseCases(postgresWorkshopRepository, systemClock);
+export const workshopUseCases = createWorkshopUseCases(d1WorkshopRepository, systemClock);
 
 export const authUseCases = createAuthUseCases({
-  admins: postgresAdminRepository,
+  admins: d1AdminRepository,
   hasher: scryptPasswordHasher,
   tokens: jwtSessionTokens,
-  throttle: postgresLoginThrottle,
+  throttle: d1LoginThrottle,
 });
 
-export const photoStorage = diskPhotoStorage;
+export const photoStorage = r2PhotoStorage;

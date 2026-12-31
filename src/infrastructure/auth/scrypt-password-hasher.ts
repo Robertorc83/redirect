@@ -3,7 +3,8 @@ import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type { PasswordHasher } from "@/domain/ports/password-hasher";
 
 const KEY_LENGTH = 64;
-const options = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 };
+/** An OWASP-recommended setting that needs 16 MB, because a Worker has 128 MB in total. */
+const options = { N: 2 ** 14, r: 8, p: 5, maxmem: 64 * 1024 * 1024 };
 
 function derive(password: string, salt: Buffer): Promise<Buffer> {
   return new Promise((resolve, reject) => {

@@ -10,9 +10,6 @@ import { AdminPageTemplate } from "@/presentation/components/templates/admin-pag
 
 export const metadata: Metadata = { title: "Edit workshop" };
 
-/** Always waits for the session check, so navigation here is not instant. */
-export const instant = false;
-
 export default async function EditWorkshopPage({ params }: PageProps<"/admin/workshops/[id]">) {
   await requireAdmin();
   const { id } = await params;

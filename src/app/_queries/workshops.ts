@@ -1,17 +1,8 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 
 import { workshopUseCases } from "@/infrastructure/container";
 
-export async function getUpcomingWorkshops(limit?: number) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("workshops");
-  return workshopUseCases.listUpcoming(limit);
-}
+export const getUpcomingWorkshops = (limit?: number) => workshopUseCases.listUpcoming(limit);
 
-export async function getWorkshop(slug: string) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("workshops");
-  return workshopUseCases.getBySlug(slug);
-}
+/** Cached for one request, because the page and its metadata both need it. */
+export const getWorkshop = cache((slug: string) => workshopUseCases.getBySlug(slug));

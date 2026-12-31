@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { field, jsonField, toFormState } from "@/app/admin/_lib/form-data";
@@ -39,7 +39,7 @@ export async function createWorkshop(_: FormState, formData: FormData): Promise<
   if (!input.success) return toFormState(input.error);
 
   await workshopUseCases.create(input.data);
-  updateTag("workshops");
+  revalidatePath("/", "layout");
   redirect("/admin/workshops");
 }
 
@@ -56,6 +56,6 @@ export async function updateWorkshop(
   if (!(await workshopUseCases.update(id, input.data))) {
     return { message: "This workshop no longer exists." };
   }
-  updateTag("workshops");
+  revalidatePath("/", "layout");
   redirect("/admin/workshops");
 }

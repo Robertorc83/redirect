@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { field, jsonField, toFormState } from "@/app/admin/_lib/form-data";
@@ -30,7 +30,7 @@ export async function createProduct(_: FormState, formData: FormData): Promise<F
   if (!input.success) return toFormState(input.error);
 
   await productUseCases.create(input.data);
-  updateTag("products");
+  revalidatePath("/", "layout");
   redirect("/admin/products");
 }
 
@@ -47,6 +47,6 @@ export async function updateProduct(
   if (!(await productUseCases.update(id, input.data))) {
     return { message: "This product no longer exists." };
   }
-  updateTag("products");
+  revalidatePath("/", "layout");
   redirect("/admin/products");
 }

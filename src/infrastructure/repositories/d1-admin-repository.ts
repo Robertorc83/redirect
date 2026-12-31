@@ -6,7 +6,7 @@ import { admins } from "@/infrastructure/db/schema";
 
 const nextVersion = sql`${admins.sessionVersion} + 1`;
 
-export const postgresAdminRepository: AdminRepository = {
+export const d1AdminRepository: AdminRepository = {
   async findByEmail(email) {
     const [row] = await getDatabase().select().from(admins).where(eq(admins.email, email));
     return row ?? null;

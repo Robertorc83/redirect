@@ -6,11 +6,21 @@ Next.js (App Router), TypeScript, Tailwind CSS v4, ESLint, Prettier.
 
 ## Setup
 
-1. Copy `.env.example` to `.env.local` and fill in `DATABASE_URL` (Postgres) and `SESSION_SECRET`.
+1. Copy `.env.example` to `.env.local` and fill in `SESSION_SECRET`.
 2. Run `npm run db:migrate`, then optionally `npm run db:seed` for the sample catalogue.
 3. Run `npm run admin:create -- you@example.com`. It prints a generated password. Set `ADMIN_PASSWORD` to choose your own, and run it again to reset a password.
 
-The admin area is at `/admin/login`. Builds need database access, because catalogue pages are pre-rendered.
+The admin area is at `/admin/login`. Local data lives in `.cloudflare/state`.
+
+## Deployment
+
+The site runs on Cloudflare Workers through [vinext](https://github.com/cloudflare/vinext), with a D1 database, an R2 bucket for photos and Cloudflare Images for re-encoding them. The account and database ids are in `cloudflare.resources.ts`, so deploys from another account fail.
+
+1. Log in once with `npx cf auth create redirect-personal`, then `npx cf auth activate redirect-personal`.
+2. If the schema changed, run `npm run db:migrate -- --remote`.
+3. Run `npm run deploy`.
+
+`db:seed` and `admin:create` also accept `--remote` to change the live database.
 
 ## Commands
 
@@ -18,6 +28,8 @@ The admin area is at `/admin/login`. Builds need database access, because catalo
 | ------------------- | ----------------------------------- |
 | `npm run dev`       | Development server                  |
 | `npm run build`     | Production build                    |
+| `npm run preview`   | Run the production build locally    |
+| `npm run deploy`    | Build and deploy to Cloudflare      |
 | `npm run check`     | Formatting, lint and types together |
 | `npm test`          | Auth and validation tests           |
 | `npm run lint:fix`  | Fix lint problems                   |
@@ -45,9 +57,8 @@ ESLint enforces both the layer direction and the atomic order, so a wrong import
 ## Common changes
 
 - **Change stored fields:** edit `infrastructure/db/schema.ts`, then run `npm run db:generate` and `npm run db:migrate`.
-- **Store photos elsewhere:** implement `PhotoStorage` and swap it in `infrastructure/container.ts`. The current one writes to `.data/photos`, so it needs a persistent disk.
+- **Store photos elsewhere:** implement `PhotoStorage` and swap it in `infrastructure/container.ts`. The current one re-encodes with Cloudflare Images and stores in R2.
 - **Change the time zone:** edit `timeZone` in `src/presentation/config/site.ts`. The admin form and the public pages both use it.
 - **Change the theme:** edit the tokens in `src/app/globals.css` and the fonts in `src/app/fonts.ts`.
-- **Refresh cached data after a write:** queries are cached for hours under the `products` and `workshops` tags. Admin actions already refresh them; changes made directly in the database do not.
 
 Sample workshop dates are set relative to the day you run the seed.

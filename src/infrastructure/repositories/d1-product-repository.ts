@@ -13,7 +13,7 @@ function toRow({ price, ...input }: ProductInput) {
   return { ...input, priceCents: price.amount };
 }
 
-export const postgresProductRepository: ProductRepository = {
+export const d1ProductRepository: ProductRepository = {
   async findAll() {
     const rows = await getDatabase()
       .select()

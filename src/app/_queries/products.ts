@@ -1,24 +1,10 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 
 import { productUseCases } from "@/infrastructure/container";
 
-export async function getProducts() {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("products");
-  return productUseCases.list();
-}
+export const getProducts = () => productUseCases.list();
 
-export async function getFeaturedProducts(limit: number) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("products");
-  return productUseCases.listFeatured(limit);
-}
+export const getFeaturedProducts = (limit: number) => productUseCases.listFeatured(limit);
 
-export async function getProduct(slug: string) {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("products");
-  return productUseCases.getBySlug(slug);
-}
+/** Cached for one request, because the page and its metadata both need it. */
+export const getProduct = cache((slug: string) => productUseCases.getBySlug(slug));
