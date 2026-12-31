@@ -17,7 +17,8 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       DB: bindings.d1({ id: databaseId, name: "redirect" }),
       IMAGES: bindings.images(),
-      PHOTOS: bindings.r2({ name: "redirect-photos" }),
+      // Turn on once R2 is activated in the Cloudflare dashboard. Photo uploads fail until then.
+      // PHOTOS: bindings.r2({ name: "redirect-photos" }),
       SESSION_SECRET: bindings.secret(),
     },
   }),
