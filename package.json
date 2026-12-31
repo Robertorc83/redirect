@@ -10,7 +10,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p worker",
     "check": "npm run format:check && npm run lint && npm run typecheck",
     "test": "tsx --test tests/*.test.ts",
     "db:generate": "drizzle-kit generate",
@@ -23,7 +23,6 @@
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",
     "next": "16.5.3",
-    "postgres": "^4.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
@@ -32,8 +31,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
@@ -44,7 +44,11 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.18",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
 }

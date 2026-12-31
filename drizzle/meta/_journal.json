@@ -1,11 +1,11 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1798719023878,
+      "version": "6",
+      "when": 1798719666686,
       "tag": "0000_init",
       "breakpoints": true
     }

@@ -7,6 +7,9 @@ import { ListingTemplate } from "@/presentation/components/templates/listing-tem
 
 export const metadata: Metadata = { title: "Workshops" };
 
+/** Waits for the current catalogue instead of showing a placeholder. */
+export const instant = false;
+
 export default async function WorkshopsPage() {
   return (
     <>

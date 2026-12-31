@@ -34,8 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
-# uploaded photos
+# local database and uploaded photos
 /.data/
+
+# cloudflare
+/.wrangler/
+.dev.vars*
 
 # vercel
 .vercel

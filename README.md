@@ -12,6 +12,19 @@ Next.js (App Router), TypeScript, Tailwind CSS v4, ESLint, Prettier.
 
 The admin area is at `/admin/login`. Builds need database access, because catalogue pages are pre-rendered.
 
+## Getting started
+
+Needs Node.js 24 or newer. The local database is a SQLite file in `.data/`.
+
+```sh
+npm install
+cp .env.example .env.local   # then fill in SESSION_SECRET
+npm run db:migrate
+npm run db:seed              # optional sample catalogue
+npm run admin:create -- you@example.com
+npm run dev
+```
+
 ## Commands
 
 | Command             | What it does                        |

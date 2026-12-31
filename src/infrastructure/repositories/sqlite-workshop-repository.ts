@@ -22,7 +22,7 @@ function toRow({ price, startsAt, ...input }: WorkshopInput) {
   return { ...input, startsAt: new Date(startsAt), priceCents: price.amount };
 }
 
-export const postgresWorkshopRepository: WorkshopRepository = {
+export const sqliteWorkshopRepository: WorkshopRepository = {
   async findAll() {
     const rows = await getDatabase().select().from(workshops).orderBy(desc(workshops.startsAt));
     return rows.map(toWorkshop);

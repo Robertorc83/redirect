@@ -1,4 +1,7 @@
 .next
+.wrangler
+.data
+drizzle/meta
 out
 build
 coverage
