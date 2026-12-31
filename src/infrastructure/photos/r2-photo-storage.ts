@@ -8,6 +8,13 @@ const MAX_SIDE = 2000;
 
 const toStream = (bytes: BlobPart) => new Blob([bytes]).stream();
 
+/** The binding is missing until R2 is turned on. See cloudflare.config.ts. */
+function bucket(): R2Bucket {
+  const { PHOTOS } = env as { PHOTOS?: R2Bucket };
+  if (!PHOTOS) throw new Error("Photo storage is not set up: the PHOTOS bucket is missing.");
+  return PHOTOS;
+}
+
 async function readInfo(bytes: BlobPart) {
   try {
     const info = await env.IMAGES.info(toStream(bytes));
@@ -34,12 +41,12 @@ export const r2PhotoStorage: PhotoStorage = {
     if (!info) throw new Error("The re-encoded photo could not be read.");
 
     const key = `${crypto.randomUUID()}.webp`;
-    await env.PHOTOS.put(key, webp, { httpMetadata: { contentType: "image/webp" } });
+    await bucket().put(key, webp, { httpMetadata: { contentType: "image/webp" } });
     return { key, width: info.width, height: info.height };
   },
   async read(key) {
     if (!KEY_PATTERN.test(key)) return null;
-    const object = await env.PHOTOS.get(key);
+    const object = await bucket().get(key);
     return object && new Uint8Array(await object.arrayBuffer());
   },
 };
