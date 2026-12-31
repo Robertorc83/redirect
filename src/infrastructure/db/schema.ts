@@ -1,64 +1,62 @@
-import {
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import type { Photo } from "@/domain/entities/photo";
 import { productCategories } from "@/domain/entities/product";
 import { publicationStatuses } from "@/domain/entities/publication";
 import { workshopLevels, type WorkshopLocation } from "@/domain/entities/workshop";
 
+const id = () =>
+  text()
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID());
+
+const instant = (name: string) => integer(name, { mode: "timestamp_ms" }).notNull();
+
 /** A function, because Drizzle ties constraint names to the first table that uses a column. */
 const catalogueColumns = () => ({
-  id: uuid().primaryKey().defaultRandom(),
+  id: id(),
   slug: text().notNull().unique(),
   description: text().notNull(),
   /** US cents. */
-  priceCents: integer().notNull(),
-  photos: jsonb().$type<readonly Photo[]>().notNull(),
+  priceCents: integer("price_cents").notNull(),
+  photos: text({ mode: "json" }).$type<readonly Photo[]>().notNull(),
   status: text({ enum: publicationStatuses }).notNull(),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  createdAt: instant("created_at").$defaultFn(() => new Date()),
 });
 
-export const products = pgTable("products", {
+export const products = sqliteTable("products", {
   ...catalogueColumns(),
   name: text().notNull(),
   specs: text().notNull(),
   category: text({ enum: productCategories }).notNull(),
   stock: integer().notNull(),
-  featured: boolean().notNull(),
+  featured: integer({ mode: "boolean" }).notNull(),
 });
 
-export const workshops = pgTable(
+export const workshops = sqliteTable(
   "workshops",
   {
     ...catalogueColumns(),
     title: text().notNull(),
     level: text({ enum: workshopLevels }).notNull(),
-    startsAt: timestamp({ withTimezone: true }).notNull(),
-    durationMinutes: integer().notNull(),
+    startsAt: instant("starts_at"),
+    durationMinutes: integer("duration_minutes").notNull(),
     capacity: integer().notNull(),
-    seatsTaken: integer().notNull(),
-    location: jsonb().$type<WorkshopLocation>().notNull(),
+    seatsTaken: integer("seats_taken").notNull(),
+    location: text({ mode: "json" }).$type<WorkshopLocation>().notNull(),
   },
-  (table) => [index().on(table.startsAt)],
+  (table) => [index("workshops_starts_at_index").on(table.startsAt)],
 );
 
-export const admins = pgTable("admins", {
-  id: uuid().primaryKey().defaultRandom(),
+export const admins = sqliteTable("admins", {
+  id: id(),
   email: text().notNull().unique(),
-  passwordHash: text().notNull(),
-  sessionVersion: integer().notNull().default(1),
+  passwordHash: text("password_hash").notNull(),
+  sessionVersion: integer("session_version").notNull().default(1),
 });
 
-export const loginAttempts = pgTable("login_attempts", {
+export const loginAttempts = sqliteTable("login_attempts", {
   email: text().primaryKey(),
   attempts: integer().notNull(),
-  windowStartedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  windowStartedAt: instant("window_started_at"),
 });

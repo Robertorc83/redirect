@@ -4,24 +4,27 @@ import { createAuthUseCases } from "@/application/use-cases/auth-use-cases";
 import { createProductUseCases } from "@/application/use-cases/product-use-cases";
 import { createWorkshopUseCases } from "@/application/use-cases/workshop-use-cases";
 import { jwtSessionTokens } from "@/infrastructure/auth/jwt-session-tokens";
-import { postgresLoginThrottle } from "@/infrastructure/auth/postgres-login-throttle";
+import { sqliteLoginThrottle } from "@/infrastructure/auth/sqlite-login-throttle";
 import { scryptPasswordHasher } from "@/infrastructure/auth/scrypt-password-hasher";
-import { diskPhotoStorage } from "@/infrastructure/photos/disk-photo-storage";
-import { postgresAdminRepository } from "@/infrastructure/repositories/postgres-admin-repository";
-import { postgresProductRepository } from "@/infrastructure/repositories/postgres-product-repository";
-import { postgresWorkshopRepository } from "@/infrastructure/repositories/postgres-workshop-repository";
+import { onCloudflare } from "@/infrastructure/cloudflare";
+import { diskPhotoFiles } from "@/infrastructure/photos/disk-photo-files";
+import { createPhotoStorage } from "@/infrastructure/photos/photo-storage";
+import { r2PhotoFiles } from "@/infrastructure/photos/r2-photo-files";
+import { sqliteAdminRepository } from "@/infrastructure/repositories/sqlite-admin-repository";
+import { sqliteProductRepository } from "@/infrastructure/repositories/sqlite-product-repository";
+import { sqliteWorkshopRepository } from "@/infrastructure/repositories/sqlite-workshop-repository";
 import { systemClock } from "@/infrastructure/system-clock";
 
 /** Composition root: the only place that chooses concrete adapters. */
-export const productUseCases = createProductUseCases(postgresProductRepository);
+export const productUseCases = createProductUseCases(sqliteProductRepository);
 
-export const workshopUseCases = createWorkshopUseCases(postgresWorkshopRepository, systemClock);
+export const workshopUseCases = createWorkshopUseCases(sqliteWorkshopRepository, systemClock);
 
 export const authUseCases = createAuthUseCases({
-  admins: postgresAdminRepository,
+  admins: sqliteAdminRepository,
   hasher: scryptPasswordHasher,
   tokens: jwtSessionTokens,
-  throttle: postgresLoginThrottle,
+  throttle: sqliteLoginThrottle,
 });
 
-export const photoStorage = diskPhotoStorage;
+export const photoStorage = createPhotoStorage(onCloudflare() ? r2PhotoFiles : diskPhotoFiles);

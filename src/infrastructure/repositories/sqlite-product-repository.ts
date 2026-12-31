@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 
 import type { Product, ProductInput } from "@/domain/entities/product";
 import type { ProductRepository } from "@/domain/ports/product-repository";
@@ -13,12 +13,13 @@ function toRow({ price, ...input }: ProductInput) {
   return { ...input, priceCents: price.amount };
 }
 
-export const postgresProductRepository: ProductRepository = {
+export const sqliteProductRepository: ProductRepository = {
   async findAll() {
     const rows = await getDatabase()
       .select()
       .from(products)
-      .orderBy(asc(products.createdAt), asc(products.id));
+      // rowid keeps insertion order for products created in the same millisecond.
+      .orderBy(asc(products.createdAt), sql`rowid`);
     return rows.map(toProduct);
   },
   async findBySlug(slug) {
