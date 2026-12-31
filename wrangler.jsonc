@@ -7,9 +7,8 @@
   "containers": [
     {
       "class_name": "App",
-      "image": "./Dockerfile",
-      "instance_type": "basic",
-      "max_instances": 1,
+      "scheduling_policy": "durable_object",
+      "images": { "app": { "dockerfile": "./Dockerfile" } },
     },
   ],
   "durable_objects": { "bindings": [{ "name": "APP", "class_name": "App" }] },
